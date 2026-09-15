@@ -1,0 +1,127 @@
+seed: 42                                                                 # seed for reproducibility
+
+bs: 1 # is overwritten 
+eval_bs: 4
+
+accelerator:
+  split_batches: False 
+  mixed_precision: "no"                                        # if to use automatic mixed precision
+  log_with: wandb
+
+interface: 
+  target: src.interface.BilinearInterface
+
+ema:
+  beta: 0.9999
+  update_after_step: 100
+  update_every: 10
+  include_online_model: False
+
+model: 
+  target: src.models.models.Bilinear
+
+metrics_cfg: &metrics_cfg
+  - target: src.metrics.metrics.MSEMetric
+  - target: src.metrics.metrics.MAEMetric
+  - target: src.metrics.metrics.SSIMMetric
+  - target: src.metrics.metrics.LPIPSMetric
+  - target: src.metrics.metrics.PSNRMetric
+
+sampler_cfg: &sampler_cfg    
+  n_timestep: 1000
+  schedule: linear
+  linear_start: 0.0015
+  linear_end: 0.0195
+  cosine_s: 8e-3
+
+test_cfg:
+  - target: src.evaluators.diffusion_evaluator.CalidInter
+    params:
+      name: CaLID-Interpolation-2-Uniformity025
+      metrics_cfg: *metrics_cfg
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1420
+      steps: 2
+      alpha: 0.25
+
+infer_cfg:
+  - target: src.evaluators.diffusion_evaluator.CalidSuperSample
+    params:
+      name: Bilinear-SuperSampling
+      seg_model_cfg:
+        target: src.models.segmentation.dim2.medformer.MedFormer
+        params: 
+          in_chan: 3
+          num_classes: 4
+          ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+      metrics_cfg: *metrics_cfg
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1000
+      steps: 16
+      encode: True
+
+### TRAINING DATASET
+# dataset:
+#   target: src.datasets.ukbb.MedMAE
+#   percentages:    # should add up to 1, the rest falls into the test set
+#     train: 0.8
+#     eval: 0.1
+#     test: 0.1
+#   params:
+#     data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+#     sbj_file: null         # file which defines the subjects to train on
+#     num_time: 32
+#     time_idx: rand
+#     slice_idx: rand
+#     normalize: True
+#     three_channel: True
+#     three_d: False 
+#     transforms:
+#       - target: torchvision.transforms.RandomHorizontalFlip
+#         params:
+#             p: 0.5
+#       - target: torchvision.transforms.RandomVerticalFlip
+#         params:
+#             p: 0.5
+
+dataset:
+  target: src.datasets.ukbb.MedMAE
+  percentages:    # should add up to 1, the rest falls into the test set
+    train: 0.8
+    eval: 0.1
+    test: 0.1
+  params:
+    data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+    sbj_file: null         # file which defines the subjects to train on
+    num_time: 32
+    time_idx: rand
+    slice_idx: rand
+    normalize: True
+    three_channel: True
+    three_d: False 
+    offset_prev: 1
+    offset_next: 3
+    transforms:
+      - target: torchvision.transforms.RandomHorizontalFlip
+        params:
+            p: 0.0
+      - target: torchvision.transforms.RandomVerticalFlip
+        params:
+            p: 0.0
+
+dataloader: # This is adapted when launching the training script
+  batch_size: 8
+  num_workers: 8
+
+wandb:
+  params: 
+    project: "CaLID"
+checkpoint:
+  path: "outputs/bilinear"
+  log_gradients_every_x_it: 10
+  log_every_x_it: 1
+  save_every_x_it: 1

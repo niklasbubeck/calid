@@ -1,0 +1,364 @@
+seed: 42                                                                 # seed for reproducibility
+
+bs: 1 # is overwritten 
+eval_bs: 4
+
+accelerator:
+  split_batches: False 
+  mixed_precision: "no"                                        # if to use automatic mixed precision
+  log_with: wandb
+
+interface: 
+  target: src.interface.CalidInterface
+
+ema:
+  beta: 0.9999
+  update_after_step: 100
+  update_every: 10
+  include_online_model: False
+
+metrics_cfg: &metrics_cfg
+  - target: src.metrics.metrics.MSEMetric
+  - target: src.metrics.metrics.MAEMetric
+  - target: src.metrics.metrics.SSIMMetric
+  - target: src.metrics.metrics.LPIPSMetric
+  - target: src.metrics.metrics.PSNRMetric
+  
+sampler_cfg: &sampler_cfg    
+  n_timestep: 1000
+  schedule: linear
+  linear_start: 0.0015
+  linear_end: 0.0195
+  cosine_s: 8e-3
+
+model:
+  target: src.models.models.DiffAE
+  params:
+    unet_cfg:
+      num_heads_upsample: -1
+      num_heads: 1
+      num_head_channels: -1
+      time_embed_channels: null
+      model_channels: 128
+      embed_channels: 512
+      num_classes: null
+      channel_mult: [1, 1, 2, 3, 4]
+      dims: 2
+      in_channels: 3
+      out_channels: 3
+      resnet_two_cond: true
+      resnet_use_zero_module: true
+      resnet_cond_channels: null
+      image_size: 128
+      input_channel_mult: null
+      num_input_res_blocks: null
+      num_res_blocks: 2
+      dropout: 0.1
+      use_checkpoint: false
+      attention_resolutions: [16]
+      attn_checkpoint: false
+      use_new_attention_order: false
+      resblock_updown: true
+      conv_resample: true
+      latent_net_conf: null
+      where_to_concat_seg_cond: -1
+      label_channel_num: 512
+    encoder_cfg:
+      use_time_condition: False
+      model_channels: 128
+      channel_mult: [1, 1, 2, 3, 4, 4]
+      dims: 2
+      in_channels: 3
+      out_channels: 512
+      image_size: 128
+      dropout: 0.1
+      num_res_blocks: 2
+      use_checkpoint: false
+      attention_resolutions: [16]
+      num_heads: 1
+      num_head_channels: -1
+      use_new_attention_order: false
+      resblock_updown: true
+      conv_resample: true
+      pool: adaptivenonzero
+      out_hid_channels: 512
+      label_channel_num: 512
+
+trainer:
+  target: src.trainers.diffusion_trainer.CalidTrainer
+  params: 
+    n_epochs: 4000
+    normalize: True
+
+    diffusion_cfg:
+      target: src.diffusions.gaussian_diffusion.Diffusion
+      params:
+        timesteps: 1000
+        beta_schedule: linear
+        loss_type: l2
+        linear_start: 0.0015
+        linear_end: 0.0195
+        cosine_s: 8e-3
+        parameterization: &objective eps
+
+    loss_weighting_cfg: 
+      target: src.diffusions.loss_weighting.NoneWeighting
+      params:
+        snr_gamma: 5
+        objective: *objective
+
+    scheduler_cfg:
+      target: src.schedulers.lr_scheduler.LambdaLinearScheduler
+      params:
+        mode: epoch
+        warm_up_steps: [50]        
+        cycle_lengths: [1000000000000]
+        f_start: [1.e-2]
+        f_max: [1.]
+        f_min: [1.]
+
+    optimizer_cfg:
+      target: torch.optim.Adam
+      scale_lr: False
+      scale: 1
+      params:
+        lr: 1e-4
+
+    earlystop_cfg:
+      target: src.early_stop.EarlyStoppingCallback
+      params:
+        patience: 1000
+                                                  # number of epochs 
+    
+    # subject to change 
+    evaluation_cfg:
+      - target: src.evaluators.diffusion_evaluator.CalidInter
+        params:
+          name: CaLID-Interpolation  
+          metrics_cfg: *metrics_cfg
+          interpolator_cfg:
+            target: src.interpolators.general.SphericalLinearInterpolator
+          sampler_cfg:
+            n_timestep: 1000
+            schedule: linear
+            linear_start: 0.0015
+            linear_end: 0.0195
+            cosine_s: 8e-3
+          n_samples: 1000
+          steps: 16
+      - target: src.evaluators.diffusion_evaluator.CalidRecon
+        params:
+          name: CaLID-Reconstruction
+          metrics_cfg: *metrics_cfg
+          interpolator_cfg:
+            target: src.interpolators.general.SphericalLinearInterpolator
+          sampler_cfg:
+            n_timestep: 1000
+            schedule: linear
+            linear_start: 0.0015
+            linear_end: 0.0195
+            cosine_s: 8e-3
+          n_samples: 1000
+          steps: 16
+          encode: True
+
+test_cfg:
+  ### Segmentations
+  - target: src.evaluators.diffusion_evaluator.CalidInterSegmentation
+    params:
+      name: CaLID-GT-Segmentation
+      seg_model_cfg: 
+        target: src.models.segmentation.dim2.medformer.MedFormer
+        params: 
+          in_chan: 3
+          num_classes: 4
+          ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+      metrics_cfg:
+        - target: src.metrics.metrics.DiceMetric
+          params:
+            include_background: False
+            reduction: none
+        - target: src.metrics.metrics.HausdorffMetric
+        - target: src.metrics.metrics.SurfaceDistanceMetric
+        - target: src.metrics.metrics.SymmetricSurfaceDistanceMetric
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1420
+      steps: 2
+
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-2  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 2
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-4  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 4
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-8-Uniformity025
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 128
+  #     alpha: 0.25
+
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-16  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 16
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-32  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 32
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-64  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 64
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-128-A
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 128
+
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg:
+  #       n_timestep: 1000
+  #       schedule: linear
+  #       linear_start: 0.0015
+  #       linear_end: 0.0195
+  #       cosine_s: 8e-3
+  #     n_samples: 100
+  #     steps: 100
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg:
+  #       n_timestep: 1000
+  #       schedule: linear
+  #       linear_start: 0.0015
+  #       linear_end: 0.0195
+  #       cosine_s: 8e-3
+  #     n_samples: 100
+  #     steps: 100
+  #     encode: True
+
+infer_cfg:
+  - target: src.evaluators.diffusion_evaluator.CalidSuperSample
+    params:
+      name: CaLID-SuperSampling
+      seg_model_cfg:
+        target: src.models.segmentation.dim2.medformer.MedFormer
+        params: 
+          in_chan: 3
+          num_classes: 4
+          ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+      metrics_cfg: *metrics_cfg
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1000
+      steps: 128
+      scale: 3
+
+### TRAINING DATASET
+# dataset:
+#   target: src.datasets.ukbb.MedMAE
+#   percentages:    # should add up to 1, the rest falls into the test set
+#     train: 0.8
+#     eval: 0.1
+#     test: 0.1
+#   params:
+#     data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+#     sbj_file: null         # file which defines the subjects to train on
+#     num_time: 32
+#     time_idx: rand
+#     slice_idx: rand
+#     normalize: True
+#     three_channel: True
+#     three_d: False 
+#     transforms:
+#       - target: torchvision.transforms.RandomHorizontalFlip
+#         params:
+#             p: 0.5
+#       - target: torchvision.transforms.RandomVerticalFlip
+#         params:
+#             p: 0.5
+
+dataset:
+  target: src.datasets.ukbb.MedMAE
+  percentages:    # should add up to 1, the rest falls into the test set
+    train: 0.8
+    eval: 0.1
+    test: 0.1
+  params:
+    data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+    sbj_file: null         # file which defines the subjects to train on
+    num_time: 32
+    time_idx: rand
+    slice_idx: rand
+    normalize: True
+    three_channel: True
+    three_d: False 
+    offset_prev: 1
+    offset_next: 3
+    transforms:
+      - target: torchvision.transforms.RandomHorizontalFlip
+        params:
+            p: 0.0
+      - target: torchvision.transforms.RandomVerticalFlip
+        params:
+            p: 0.0
+
+dataloader: # This is adapted when launching the training script
+  batch_size: 8
+  num_workers: 8
+
+wandb:
+  params: 
+    project: "CaLID"
+checkpoint:
+  path: "outputs/diffae"
+  log_gradients_every_x_it: 10
+  log_every_x_it: 1
+  save_every_x_it: 1

@@ -1,0 +1,126 @@
+seed: 42                                                                 # seed for reproducibility
+
+bs: 1 # is overwritten 
+eval_bs: 4
+
+accelerator:
+  split_batches: False 
+  mixed_precision: "no"                                        # if to use automatic mixed precision
+  log_with: wandb
+
+interface: 
+  target: src.interface.CalidInterface
+
+ema:
+  beta: 0.9999
+  update_after_step: 100
+  update_every: 10
+  include_online_model: False
+
+metrics_cfg: &metrics_cfg
+  - target: src.metrics.metrics.DiceMetric
+    params:
+      include_background: False
+      reduction: none
+  - target: src.metrics.metrics.HausdorffMetric
+  - target: src.metrics.metrics.SurfaceDistanceMetric
+  - target: src.metrics.metrics.SymmetricSurfaceDistanceMetric
+  
+sampler_cfg: &sampler_cfg    
+  n_timestep: 1000
+  schedule: linear
+  linear_start: 0.0015
+  linear_end: 0.0195
+  cosine_s: 8e-3
+
+model:
+  target: src.models.segmentation.dim2.medformer.MedFormer
+  params:
+    in_chan: 3
+    num_classes: 4
+    ckpt_path: null
+
+trainer:
+  target: src.trainers.segmentation_trainer.SegmentationTrainer
+  params: 
+    n_epochs: 4000
+    normalize: True
+
+    scheduler_cfg:
+      target: src.schedulers.lr_scheduler.LambdaLinearScheduler
+      params:
+        mode: epoch
+        warm_up_steps: [1]        
+        cycle_lengths: [1000000000000]
+        f_start: [1.]
+        f_max: [1.]
+        f_min: [1.]
+
+    optimizer_cfg:
+      target: torch.optim.AdamW
+      scale_lr: False
+      scale: 1
+      params:
+        lr: 5e-4
+        betas: [0.9, 0.999]
+        weight_decay: 0.05
+
+    earlystop_cfg:
+      target: src.early_stop.EarlyStoppingCallback
+      params:
+        patience: 1000
+                                                  # number of epochs 
+
+    # subject to change 
+    evaluation_cfg:
+      - target: src.evaluators.segmentation_evaluator.SegmentationEvaluator
+        params: 
+          name: medformer_seg
+          metrics_cfg: *metrics_cfg
+          n_samples: 1000
+
+test_cfg:
+  - target: src.evaluators.segmentation_evaluator.SegmentationEvaluator
+    params:
+      name: medformer_seg
+      metrics_cfg: *metrics_cfg
+      n_samples: null
+
+dataset:
+  target: src.datasets.ukbb.MedMAE
+  percentages:    # should add up to 1, the rest falls into the test set
+    train: 0.8
+    eval: 0.1
+    test: 0.1
+  params:
+    data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+    sbj_file: null         # file which defines the subjects to train on
+    num_time: 32
+    time_idx: rand
+    slice_idx: rand
+    normalize: True
+    three_channel: True
+    three_d: False 
+    transforms:
+      - target: torchvision.transforms.RandomHorizontalFlip
+        params:
+            p: 0.5
+      - target: torchvision.transforms.RandomVerticalFlip
+        params:
+            p: 0.5
+
+
+dataloader: # This is adapted when launching the training script
+  batch_size: 8
+  num_workers: 8
+
+wandb:
+  params: 
+    project: "CaLID"
+
+
+checkpoint:
+  path: "outputs/medformer"
+  log_gradients_every_x_it: 10
+  log_every_x_it: 1
+  save_every_x_it: 1

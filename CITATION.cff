@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "CaLID: Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction"
+repository-code: "https://github.com/niklasbubeck/calid"
+authors:
+  - family-names: Bubeck
+    given-names: Niklas
+preferred-citation:
+  type: article
+  title: "Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction"
+  authors:
+    - family-names: Bubeck
+      given-names: Niklas
+    - family-names: Shit
+      given-names: Suprosanna
+    - family-names: Chen
+      given-names: Chen
+    - family-names: Zhao
+      given-names: Can
+    - family-names: Guo
+      given-names: Pengfei
+    - family-names: Yang
+      given-names: Dong
+    - family-names: Zitzlsberger
+      given-names: Georg
+    - family-names: Xu
+      given-names: Daguang
+    - family-names: Kainz
+      given-names: Bernhard
+    - family-names: Rueckert
+      given-names: Daniel
+    - family-names: Pan
+      given-names: Jiazhen
+  year: 2026
+  journal: "arXiv preprint arXiv:2508.13826"
+  url: "https://arxiv.org/abs/2508.13826"
+  doi: "10.48550/arXiv.2508.13826"

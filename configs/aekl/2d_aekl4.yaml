@@ -1,0 +1,142 @@
+seed: 42                                                                 # seed for reproducibility
+
+bs: 1 # is overwritten 
+eval_bs: 1
+
+accelerator:
+  split_batches: False 
+  mixed_precision: "no"                                        # if to use automatic mixed precision
+  log_with: wandb
+
+interface: 
+  target: src.interface.AEKLInterface
+
+metrics_cfg: &metrics_cfg
+  - target: src.metrics.metrics.MSEMetric
+  - target: src.metrics.metrics.MAEMetric
+  - target: src.metrics.metrics.SSIMMetric
+  - target: src.metrics.metrics.LPIPSMetric
+  - target: src.metrics.metrics.PSNRMetric
+
+ema:
+  beta: 0.9999
+  update_after_step: 100
+  update_every: 10
+  include_online_model: False
+
+model:
+  target: generative.networks.nets.AutoencoderKL
+  params: 
+    spatial_dims: 2
+    in_channels: 3
+    out_channels: 3
+    num_channels: [128, 128, 256]
+    latent_channels: 3
+    num_res_blocks: 2
+    norm_num_groups: 32
+    attention_levels: [False, False, False]
+    with_encoder_nonlocal_attn: False
+    with_decoder_nonlocal_attn: False
+
+trainer:
+  target: src.trainers.aekl_trainer.AEKLTrainer
+  params:
+  
+    weights_cfg:
+      kl_weight: 1e-6
+      adv_weight: 0.01
+      perceptual_weight: 0.001
+
+    discriminator_cfg:
+      target: generative.networks.nets.PatchDiscriminator
+      params:
+        spatial_dims: 2
+        num_layers_d: 3
+        num_channels: 64
+        in_channels: 3
+        out_channels: 1
+        kernel_size: 4
+        norm: BATCH
+        bias: False
+        padding: 1
+
+    perceptual_cfg:
+      target: generative.losses.PerceptualLoss
+      params:
+        spatial_dims: 2
+        network_type: alex
+
+    adversarial_cfg:
+      target: generative.losses.PatchAdversarialLoss
+      params:
+        criterion: least_squares
+
+    optimizer_g_cfg:
+      target: torch.optim.Adam
+      params:
+        lr: 0.0001
+
+    optimizer_d_cfg:
+      target: torch.optim.Adam
+      params:
+        lr: 0.0005
+
+
+test_cfg:
+  - target: src.evaluators.aekl_evaluator.CalidRecon
+    params:
+      name: aekl_recon
+      metrics_cfg: *metrics_cfg
+      n_samples: 2000
+
+dataset:
+  target: src.datasets.ukbb.MedMAE
+  percentages:    # should add up to 1, the rest falls into the test set
+    train: 0.8
+    eval: 0.1
+    test: 0.1
+  params:
+    data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+    sbj_file: null         # file which defines the subjects to train on
+    num_time: 32
+    time_idx: rand
+    slice_idx: rand
+    normalize: True
+    three_channel: True
+    three_d: False 
+    transforms:
+      - target: torchvision.transforms.RandomHorizontalFlip
+        params:
+            p: 0.0
+      - target: torchvision.transforms.RandomVerticalFlip
+        params:
+            p: 0.0
+
+dataloader: # This is adapted when launching the training script
+  batch_size: 8
+  num_workers: 8
+
+wandb:
+  params: 
+    project: "AEKL"
+checkpoint:
+  path: "outputs/aekl"
+  batch_size: 4
+  cond_scale: 5.
+  log_every_x_it: 1000
+  save_every_x_it: 1000
+
+general:
+  exp_name: aekl_s4_l3_b8
+  network: AEKL
+  training_epochs: 250
+  eval_freq: 10
+
+stage1:
+  base_lr: 0.0001
+  disc_lr: 0.0005
+  perceptual_weight: 0.001
+  adv_weight: 0.01
+  kl_weight: 1e-6
+  adv_start: 25
+

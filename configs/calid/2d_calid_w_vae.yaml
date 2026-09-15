@@ -1,0 +1,468 @@
+seed: 42                                                                 # seed for reproducibility
+
+bs: 1 # is overwritten 
+eval_bs: 4
+
+accelerator:
+  split_batches: False 
+  mixed_precision: "no"                                        # if to use automatic mixed precision
+  log_with: wandb
+
+interface: 
+  target: src.interface.CalidInterface
+
+ema:
+  beta: 0.9999
+  update_after_step: 100
+  update_every: 10
+  include_online_model: False
+
+metrics_cfg: &metrics_cfg
+  - target: src.metrics.metrics.MSEMetric
+  - target: src.metrics.metrics.MAEMetric
+  - target: src.metrics.metrics.SSIMMetric
+  - target: src.metrics.metrics.LPIPSMetric
+  - target: src.metrics.metrics.PSNRMetric
+  
+sampler_cfg: &sampler_cfg    
+  n_timestep: 1000
+  schedule: linear
+  linear_start: 0.0015
+  linear_end: 0.0195
+  cosine_s: 8e-3
+
+model:
+  target: src.models.models.Calid
+  params:
+    latent_scale_factor: 0.95
+    medaekl_path: outputs/aekl/2d_aekl4/train/models/ckpt.1.pt
+    ckpt_path: null
+    mode: "VAE"
+    unet_cfg:
+      dims: 2
+      use_checkpoint: True
+      image_size: 32 # unused
+      in_channels: 3
+      out_channels: 3
+      model_channels: 192
+      attention_resolutions: [ 4, 2, 1 ]
+      num_res_blocks: 2
+      channel_mult: [ 1, 2, 4, 4]
+      num_head_channels: 32 # need to fix for flash-attn
+      use_spatial_transformer: False
+      use_linear_in_transformer: True
+      transformer_depth: 1
+      context_dim: null
+      legacy: False
+    vae_cfg:
+      spatial_dims: 2
+      in_channels: 3
+      out_channels: 3
+      num_channels: [128, 128, 256]
+      latent_channels: 3
+      num_res_blocks: 2
+      norm_num_groups: 32
+      attention_levels: [False, False, False]
+      with_encoder_nonlocal_attn: False
+      with_decoder_nonlocal_attn: False
+    clip_cfg:
+      embed_dim: 1024
+      vision_cfg:
+        image_size: 224
+        layers: 32
+        width: 1280
+        head_width: 80
+        patch_size: 14
+      text_cfg:
+        context_length: 77
+        vocab_size: 49408
+        width: 1024
+        heads: 16
+        layers: 24
+      layer: "penultimate"
+    controlnet_cfg:
+      use_checkpoint: True
+      image_size: 32 # unused
+      in_channels: 9   #in channels + hint channels
+      hint_channels: 6
+      model_channels: 192
+      attention_resolutions: [ 4, 2, 1 ]
+      num_res_blocks: 2
+      channel_mult: [ 1, 2, 4, 4]
+      num_head_channels: 32 # need to fix for flash-attn
+      use_spatial_transformer: False
+      use_linear_in_transformer: True
+      transformer_depth: 1
+      context_dim: null
+      legacy: False
+
+trainer:
+  target: src.trainers.diffusion_trainer.CalidTrainer
+  params: 
+    n_epochs: 4000
+    normalize: True
+    mode: "VAE"
+    log_interval: 1
+    save_interval: 1
+
+    diffusion_cfg:
+      target: src.diffusions.gaussian_diffusion.Diffusion
+      params:
+        timesteps: 1000
+        beta_schedule: linear
+        loss_type: l1
+        linear_start: 0.0015
+        linear_end: 0.0195
+        cosine_s: 8e-3
+        parameterization: &objective eps
+
+    loss_weighting_cfg: 
+      target: src.diffusions.loss_weighting.NoneWeighting
+      params:
+        snr_gamma: 5
+        objective: *objective
+
+
+    scheduler_cfg:
+      target: src.schedulers.lr_scheduler.LambdaLinearScheduler
+      params:
+        mode: epoch
+        warm_up_steps: [50]        
+        cycle_lengths: [1000000000000]
+        f_start: [1.e-2]
+        f_max: [1.]
+        f_min: [1.]
+
+    optimizer_cfg:
+      target: torch.optim.AdamW
+      scale_lr: False
+      scale: 1
+      params:
+        lr: 1e-4
+
+    earlystop_cfg:
+      target: src.early_stop.EarlyStoppingCallback
+      params:
+        patience: 1000
+                                                  # number of epochs 
+
+    # subject to change 
+    evaluation_cfg:
+      # - target: src.evaluators.diffusion_evaluator.CalidInterSegmentation
+      #   params:
+      #     name: CaLID-InterpolationSegmentation
+      #     seg_model_cfg: 
+      #       target: src.models.segmentation.dim2.medformer.MedFormer
+      #       params: 
+      #         in_chan: 3
+      #         num_classes: 4
+      #         ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+      #     metrics_cfg:
+      #       - target: src.metrics.metrics.DiceMetric
+      #         params:
+      #           include_background: False
+      #           reduction: none
+      #     interpolator_cfg:
+      #       target: src.interpolators.general.SphericalLinearInterpolator
+      #     sampler_cfg:
+      #       n_timestep: 1000
+      #       schedule: linear
+      #       linear_start: 0.0015
+      #       linear_end: 0.0195
+      #       cosine_s: 8e-3
+      #     n_samples: 1420
+      #     steps: 8
+
+      - target: src.evaluators.diffusion_evaluator.CalidInter
+        params:
+          name: CaLID-Interpolation  
+          metrics_cfg: *metrics_cfg
+          interpolator_cfg:
+            target: src.interpolators.general.SphericalLinearInterpolator
+          sampler_cfg: *sampler_cfg
+          n_samples: 100
+          steps: 16
+      - target: src.evaluators.diffusion_evaluator.CalidRecon
+        params:
+          name: CaLID-Reconstruction
+          metrics_cfg: *metrics_cfg
+          interpolator_cfg:
+            target: src.interpolators.general.SphericalLinearInterpolator
+          sampler_cfg: *sampler_cfg
+          n_samples: 100
+          steps: 16
+          encode: True
+
+test_cfg:
+  # ### Segmentations
+  # - target: src.evaluators.diffusion_evaluator.CalidInterSegmentation
+  #   params:
+  #     name: CaLID-InterpolationSegmentation
+  #     seg_model_cfg: 
+  #       target: src.models.segmentation.dim2.medformer.MedFormer
+  #       params: 
+  #         in_chan: 3
+  #         num_classes: 4
+  #         ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+  #     metrics_cfg:
+  #       - target: src.metrics.metrics.DiceMetric
+  #         params:
+  #           include_background: False
+  #           reduction: none
+  #       - target: src.metrics.metrics.HausdorffMetric
+  #       - target: src.metrics.metrics.SurfaceDistanceMetric
+  #       - target: src.metrics.metrics.SymmetricSurfaceDistanceMetric
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 8
+
+  ### VAE
+  # - target: src.evaluators.diffusion_evaluator.CalidVAERecon
+  #   params:
+  #     name: VAE-Reconstruction-Rand
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 8
+
+  ### Num Steps
+
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-2  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 2
+  #     encode: True
+  - target: src.evaluators.diffusion_evaluator.CalidInter
+    params:
+      name: CaLID-Interpolation-4-Rand  
+      metrics_cfg: *metrics_cfg
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1420
+      steps: 4
+      encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-8  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 8
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-16  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 16
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-32  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 32
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-64  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 64
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidInter
+  #   params:
+  #     name: CaLID-Interpolation-128-A
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 128
+  #     encode: True
+
+
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-2  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 2
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-4  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 4
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-8  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 8
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-16  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 16
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-32  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 32
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-64  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 64
+  #     encode: True
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction-128  
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1420
+  #     steps: 128
+  #     encode: True
+
+
+
+  # - target: src.evaluators.diffusion_evaluator.CalidRecon
+  #   params:
+  #     name: CaLID-Reconstruction
+  #     metrics_cfg: *metrics_cfg
+  #     interpolator_cfg:
+  #       target: src.interpolators.general.SphericalLinearInterpolator
+  #     sampler_cfg: *sampler_cfg
+  #     n_samples: 1000
+  #     steps: 16
+  #     encode: True
+
+infer_cfg:
+  - target: src.evaluators.diffusion_evaluator.CalidSuperSample
+    params:
+      name: CaLID-SuperSampling
+      seg_model_cfg:
+        target: src.models.segmentation.dim2.medformer.MedFormer
+        params: 
+          in_chan: 3
+          num_classes: 4
+          ckpt_path: outputs/medformer/2d_medformer/train/models/ckpt.1.pt
+      metrics_cfg: *metrics_cfg
+      interpolator_cfg:
+        target: src.interpolators.general.SphericalLinearInterpolator
+      sampler_cfg: *sampler_cfg
+      n_samples: 1000
+      steps: 8
+      scale: 3
+
+
+### TRAINING DATASET
+# dataset:
+#   target: src.datasets.ukbb.MedMAE
+#   percentages:    # should add up to 1, the rest falls into the test set
+#     train: 0.8
+#     eval: 0.1
+#     test: 0.1
+#   params:
+#     data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+#     sbj_file: null         # file which defines the subjects to train on
+#     num_time: 32
+#     time_idx: rand
+#     slice_idx: rand
+#     normalize: True
+#     three_channel: True
+#     three_d: False 
+#     transforms:
+#       - target: torchvision.transforms.RandomHorizontalFlip
+#         params:
+#             p: 0.5
+#       - target: torchvision.transforms.RandomVerticalFlip
+#         params:
+#             p: 0.5
+
+dataset:
+  target: src.datasets.ukbb.MedMAE
+  percentages:    # should add up to 1, the rest falls into the test set
+    train: 0.8
+    eval: 0.1
+    test: 0.1
+  params:
+    data_path: ${oc.env:CALID_DATA_2D,./data/ukbb_cmr_2d}
+    sbj_file: null         # file which defines the subjects to train on
+    num_time: 32
+    time_idx: rand
+    slice_idx: rand
+    normalize: True
+    three_channel: True
+    three_d: False 
+    transforms:
+      - target: torchvision.transforms.RandomHorizontalFlip
+        params:
+            p: 0.0
+      - target: torchvision.transforms.RandomVerticalFlip
+        params:
+            p: 0.0
+
+
+dataloader: # This is adapted when launching the training script
+  batch_size: 8
+  num_workers: 8
+
+wandb:
+  params: 
+    project: "CaLID"
+checkpoint:
+  path: "outputs/calid"
+  log_gradients_every_x_it: 10
+  log_every_x_it: 1
+  save_every_x_it: 1

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="CaLID (Cardiac Latent Interpolation Diffusion): IEEE TMI — latent diffusion for 3D whole-heart CMR from sparse SAX stacks, with 2D+T extension.">
+  <meta name="keywords" content="CaLID, cardiac MRI, latent diffusion, interpolation, UK Biobank, whole-heart reconstruction">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaLID — Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+  <script type="module" src="./static/js/paper-tables.mjs"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://github.com/niklasbubeck/calid" title="Repository">
+        <span class="icon"><i class="fab fa-github"></i></span>
+      </a>
+      <a class="navbar-item" href="#visual-results">Visual results</a>
+      <a class="navbar-item" href="#contributions">Contributions</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#tables">Tables</a>
+      <a class="navbar-item" href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <p class="is-size-6 publication-venue" style="margin-bottom: 0.5rem;">arXiv preprint arXiv:2508.13826</p>
+          <h1 class="title is-1 publication-title">Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction</h1>
+          <p class="subtitle is-4 publication-venue" style="margin-top: 0.5rem;">Cardiac Latent Interpolation Diffusion (CaLID)</p>
+          <div class="is-size-6 publication-authors" style="max-width: 46rem; margin-left: auto; margin-right: auto;">
+            <span class="author-block"><a href="mailto:niklas.bubeck@tum.de">Niklas Bubeck</a><sup>†</sup>,</span>
+            <span class="author-block">Suprosanna Shit,</span>
+            <span class="author-block">Chen Chen,</span>
+            <span class="author-block">Can Zhao,</span>
+            <span class="author-block">Pengfei Guo,</span>
+            <span class="author-block">Dong Yang,</span>
+            <span class="author-block">Georg Zitzlsberger,</span>
+            <span class="author-block">Daguang Xu,</span>
+            <span class="author-block">Bernhard Kainz,</span>
+            <span class="author-block">Daniel Rueckert,</span>
+            <span class="author-block">Jiazhen Pan</span>
+          </div>
+          <p class="is-size-7 has-text-centered" style="margin-top: 0.75rem; max-width: 40rem; margin-left: auto; margin-right: auto; color: #555;">
+            Technical University of Munich, University of Zurich, University of Oxford / Imperial College London / University of Sheffield, NVIDIA, Imperial College London / FAU Erlangen-Nürnberg, and Klinikum rechts der Isar, Munich
+          </p>
+          <p class="is-size-7"><sup>†</sup> Corresponding author</p>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2508.13826"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper (PDF)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/niklasbubeck/calid"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="publication-banner has-text-centered">
+        <img src="./assets/calid.png" alt="CaLID framework: training with conditioning networks and U-Net denoiser; inference with latent diffusion between neighboring SAX slices; autoregressive bisection for dense stacks." style="max-width: 100%; border-radius: 10px;">
+      </div>
+      <h2 class="subtitle has-text-centered" style="margin-top: 1rem;">
+        <span class="dnerf">CaLID</span> learns <strong>data-driven interpolation in a cardiac-specific latent space</strong> so that missing short-axis (SAX) slices are generated with anatomical consistency—then applied recursively to upsample an entire stack for 3D (and 2D+T) whole-heart analysis.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="visual-results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-2 has-text-centered">Dense SAX stack &amp; SAX→LAX coherence</h2>
+    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 2rem;">
+      The main qualitative evidence is a <strong>densely upsampled short-axis stack</strong> (whole-heart coverage from sparse input) and the same volume viewed in a <strong>reformatted long-axis (LAX) plane</strong>. A coherent LAX view indicates that through-plane synthesis is anatomically plausible—not only smooth in-plane.
+    </p>
+
+    <div class="columns is-desktop is-variable is-8">
+      <div class="column is-half">
+        <figure class="figure-spotlight">
+          <img src="./assets/volume.png" alt="Dense short-axis stack after CaLID upsampling: whole-heart SAX coverage.">
+        </figure>
+        <p class="is-size-5 has-text-centered" style="margin-top: 1rem;"><strong>Dense SAX stack</strong></p>
+        <p class="is-size-6 has-text-centered">Interpolated slices fill through-plane gaps so the stack can be viewed as a coherent 3D volume.</p>
+      </div>
+      <div class="column is-half">
+        <figure class="figure-spotlight">
+          <img src="./assets/sax2lax.png" alt="Long-axis reformation from the reconstructed SAX stack: orthogonal-plane anatomical consistency.">
+        </figure>
+        <p class="is-size-5 has-text-centered" style="margin-top: 1rem;"><strong>SAX→LAX reformation</strong></p>
+        <p class="is-size-6 has-text-centered">The same upsampled volume resampled to a long-axis plane—orthogonal views reveal through-plane consistency (artifacts often show as streaks or distorted walls).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Cardiac magnetic resonance (CMR) is central to cardiovascular care, yet routine practice often acquires only a <strong>sparse stack of 2D short-axis slices</strong> (with substantial through-plane spacing), leaving volumetric information incomplete. Reconstructing a coherent 3D volume from these slices is ill-posed: classical methods rely on <strong>fixed interpolation rules</strong> (e.g., linear or spherical mixing in image or latent space), require <strong>heavy diffusion sampling in image space</strong>, and frequently need <strong>extra inputs</strong> such as segmentations or motion models—raising cost and limiting deployment.
+          </p>
+          <p>
+            We introduce <strong>Cardiac Latent Interpolation Diffusion (CaLID)</strong>, a framework aimed explicitly at <strong>interpolation as the training objective</strong> (not only reconstruction followed by ad hoc blending). CaLID couples a <strong>cardiac-trained VAE</strong> with a <strong>latent diffusion model</strong> whose denoiser is conditioned on <strong>paired neighboring SAX slices</strong> through dedicated conditioning networks, enabling anatomically meaningful, data-driven trajectories in latent space. At inference, a <strong>bisection-style autoregressive</strong> procedure synthesizes intermediate slices recursively; sampling uses a small number of <strong>DDIM</strong> steps in latent space for efficiency. We further extend the architecture to <strong>2D+T</strong> by treating time as an additional dimension for joint spatiotemporal modeling. On large-scale UK Biobank SAX data, CaLID improves quantitative interpolation metrics and supports downstream use (e.g., segmentation and phenotype analysis) while using <strong>only sparse SAX (or 2D+T) inputs—no morphological guidance at inference</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contributions">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Contributions</h2>
+    <div class="content has-text-justified" style="max-width: 42rem; margin: 0 auto;">
+      <ol type="1" style="margin-left: 1rem;">
+        <li style="margin-bottom: 0.75rem;">
+          <strong>Data-driven latent interpolation.</strong> Instead of hand-crafted mixing of noise codes or latents, CaLID learns interpolation policies from data in a <strong>smooth, anatomy-oriented latent manifold</strong> (VAE with reconstruction, perceptual, adversarial, and KL terms). Conditioning modules inject <strong>multi-scale</strong> context from adjacent slices into the U-Net denoiser—contrasting with methods that interpolate fixed DDIM noise or use a single bottleneck injection.
+        </li>
+        <li style="margin-bottom: 0.75rem;">
+          <strong>Efficient sampling.</strong> Generation operates in <strong>latent space</strong> with a compact DDIM schedule (<strong>8</strong> diffusion steps for whole-heart upsampling in the 3D and 3D+T settings reported in the paper), substantially reducing cost versus long image-space chains—helpful for clinical throughput.
+        </li>
+        <li>
+          <strong>Strong performance with minimal inputs.</strong> The model is trained end-to-end for interpolation with <strong>sparse 2D (or 2D+T) CMR only</strong>—no reliance on segmentation labels during training for the core method. An optional test-time initialization (<strong>CaLID+</strong>) uses spherical interpolation between inverted noisy latents of neighbors to seed DDIM, trading a little extra computation for improved fidelity when desired.
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <div class="content has-text-justified" style="max-width: 44rem; margin: 0 auto;">
+      <p>
+        <strong>Stage 1 — Cardiac VAE.</strong> An encoder <em>E</em> and decoder <em>D</em> are trained on SAX CMR so that each slice maps to a latent code suitable for diffusion. The objective combines L1 reconstruction, <strong>LPIPS</strong>-style perceptual loss, a <strong>PatchGAN</strong> adversarial term, and a KL penalty to obtain a <strong>densely populated, smooth latent manifold</strong>—important for later interpolation.
+      </p>
+      <p>
+        <strong>Stage 2 — Conditional latent diffusion.</strong> A U-Net denoiser predicts noise on latent codes corrupted by the forward diffusion process. Conditioning is <strong>not</strong> simply the VAE encoder of neighbors: a first network maps the two adjacent slices to a conditional embedding; a second module (ControlNet-style) <strong>injects that signal at multiple scales</strong> into the denoiser. All components are trained <strong>jointly</strong> so conditioning and denoising stay aligned with the interpolation task.
+      </p>
+      <p>
+        <strong>Inference — Bisection and 2D+T.</strong> To upsample slice spacing, the model predicts a slice between two known neighbors; that prediction can be used as a new endpoint for <strong>recursive bisection</strong>, yielding arbitrarily finer stacks. For cine data, convolutional blocks are lifted to 3D so that <strong>space and time are modeled jointly</strong>, improving temporal coherence versus purely spatial 2D interpolation or weak temporal conditioning.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section tables-section" id="tables">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Quantitative results</h2>
+    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 1.5rem;">
+      Tables below transcribe key results from the IEEE TMI manuscript (UK Biobank SAX). For footnotes and full discussion, see the
+      <a href="https://arxiv.org/pdf/2508.13826">PDF</a>.
+    </p>
+
+    <div class="paper-table-block">
+      <h3 class="title is-4 has-text-centered">Table I — Slice interpolation (2D and 2D+T)</h3>
+      <p class="table-caption">Quantitative comparison for predicting slice <em>s<sub>n</sub></em> from neighbors <em>s<sub>n−1</sub></em>, <em>s<sub>n+1</sub></em>. Mean ± std; ↑ higher better, ↓ lower better. Gen. Time<sub>128</sub>: seconds at 128 diffusion steps where applicable.</p>
+      <div class="table-container paper-scroll" id="mount-table-1"></div>
+    </div>
+
+    <div class="paper-table-block">
+      <h3 class="title is-4 has-text-centered">Table II — Downstream segmentation (MedFormer)</h3>
+      <p class="table-caption">2D SAX; metrics vs. ground-truth labels. “Original” = pretrained MedFormer on unprocessed sparse slices (reference). Regional mean, LVC, LVM, and RVC in one view.</p>
+
+      <div class="table-container paper-scroll" id="mount-table-2"></div>
+    </div>
+
+    <div class="paper-table-block">
+      <h3 class="title is-4 has-text-centered">Table V — Phenotype prediction (MAE)</h3>
+      <p class="table-caption">Mean absolute error (mean ± SD) for ventricular volumes and ejection fractions after slice upsampling. RVEF/LVEF only in 2D+T columns.</p>
+      <div class="table-container paper-scroll" id="mount-table-5"></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" id="spatiotemporal">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Spatiotemporal (2D+T) extension</h2>
+    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 1rem;">
+      For dynamic cine MRI, the model uses 3D convolutions over space and time so that <strong>frames and slices are interpolated jointly</strong>, improving temporal coherence relative to independent 2D slice synthesis.
+    </p>
+    <figure class="image publication-figure" style="max-width: 48rem; margin: 0 auto;">
+      <img src="./assets/temporal2.png" alt="Qualitative spatiotemporal 2D+T result from CaLID">
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@misc{bubeck2026latentinterpolationlearningusing,
+  title         = {Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction},
+  author        = {Niklas Bubeck and Suprosanna Shit and Chen Chen and Can Zhao and Pengfei Guo and Dong Yang and Georg Zitzlsberger and Daguang Xu and Bernhard Kainz and Daniel Rueckert and Jiazhen Pan},
+  year          = {2026},
+  eprint        = {2508.13826},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.IV},
+  url           = {https://arxiv.org/abs/2508.13826}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link"
+         href="https://arxiv.org/pdf/2508.13826">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/niklasbubeck/calid" title="Code">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            Page layout adapted from the <a href="https://nerfies.github.io/">Nerfies</a> project template
+            (<a href="https://github.com/nerfies/nerfies.github.io">source</a>). Site content © authors; template licensed under
+            <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
