@@ -1,24 +1,9 @@
-window.HELP_IMPROVE_VIDEOJS = false;
-
-$(document).ready(function () {
-  $(".navbar-burger").click(function () {
-    $(".navbar-burger").toggleClass("is-active");
-    $(".navbar-menu").toggleClass("is-active");
+document.addEventListener("DOMContentLoaded", () => {
+  const burger = document.querySelector(".navbar-burger");
+  const menu = document.querySelector(".navbar-menu");
+  if (!burger || !menu) return;
+  burger.addEventListener("click", () => {
+    burger.classList.toggle("is-active");
+    menu.classList.toggle("is-active");
   });
-
-  var options = {
-    slidesToScroll: 1,
-    slidesToShow: 3,
-    loop: true,
-    infinite: true,
-    autoplay: false,
-    autoplaySpeed: 4000,
-  };
-
-  var carousels = bulmaCarousel.attach(".carousel", options);
-  for (var i = 0; i < carousels.length; i++) {
-    carousels[i].on("before:show", function () {});
-  }
-
-  bulmaSlider.attach();
 });

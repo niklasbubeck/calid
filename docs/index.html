@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="description"
-        content="CaLID (Cardiac Latent Interpolation Diffusion): IEEE TMI — latent diffusion for 3D whole-heart CMR from sparse SAX stacks, with 2D+T extension.">
+        content="CaLID (Cardiac Latent Interpolation Diffusion): latent diffusion for whole-heart CMR reconstruction from sparse short-axis stacks, with a 2D+T extension.">
   <meta name="keywords" content="CaLID, cardiac MRI, latent diffusion, interpolation, UK Biobank, whole-heart reconstruction">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CaLID — Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction</title>
@@ -13,20 +13,16 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
   <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="icon" href="./static/images/favicon.svg">
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
-  <script type="module" src="./static/js/paper-tables.mjs"></script>
+  <script defer src="./static/js/index.js"></script>
+  <script defer src="./static/js/niivue/niivue.umd.js"></script>
+  <script defer src="./static/js/hero-viewer.js"></script>
 </head>
 <body>
 
@@ -43,10 +39,9 @@
       <a class="navbar-item" href="https://github.com/niklasbubeck/calid" title="Repository">
         <span class="icon"><i class="fab fa-github"></i></span>
       </a>
-      <a class="navbar-item" href="#visual-results">Visual results</a>
-      <a class="navbar-item" href="#contributions">Contributions</a>
+      <a class="navbar-item" href="#abstract">Abstract</a>
       <a class="navbar-item" href="#method">Method</a>
-      <a class="navbar-item" href="#tables">Tables</a>
+      <a class="navbar-item" href="#results">Results</a>
       <a class="navbar-item" href="#bibtex">BibTeX</a>
     </div>
   </div>
@@ -61,17 +56,17 @@
           <h1 class="title is-1 publication-title">Latent Interpolation Learning Using Diffusion Models for Cardiac Volume Reconstruction</h1>
           <p class="subtitle is-4 publication-venue" style="margin-top: 0.5rem;">Cardiac Latent Interpolation Diffusion (CaLID)</p>
           <div class="is-size-6 publication-authors" style="max-width: 46rem; margin-left: auto; margin-right: auto;">
-            <span class="author-block"><a href="mailto:niklas.bubeck@tum.de">Niklas Bubeck</a><sup>†</sup>,</span>
-            <span class="author-block">Suprosanna Shit,</span>
-            <span class="author-block">Chen Chen,</span>
-            <span class="author-block">Can Zhao,</span>
-            <span class="author-block">Pengfei Guo,</span>
-            <span class="author-block">Dong Yang,</span>
-            <span class="author-block">Georg Zitzlsberger,</span>
-            <span class="author-block">Daguang Xu,</span>
-            <span class="author-block">Bernhard Kainz,</span>
-            <span class="author-block">Daniel Rueckert,</span>
-            <span class="author-block">Jiazhen Pan</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=rK65d80AAAAJ" target="_blank" rel="noopener">Niklas Bubeck</a><sup>†</sup> <a class="author-mail" href="mailto:niklas.bubeck@tum.de" title="Email the corresponding author" aria-label="Email Niklas Bubeck"><i class="fas fa-envelope"></i></a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=WhAMNrcAAAAJ" target="_blank" rel="noopener">Suprosanna Shit</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=gPuRZmgAAAAJ" target="_blank" rel="noopener">Chen Chen</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=CdzhxtYAAAAJ" target="_blank" rel="noopener">Can Zhao</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=_IAp-bYAAAAJ" target="_blank" rel="noopener">Pengfei Guo</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=PHvliUgAAAAJ" target="_blank" rel="noopener">Dong Yang</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=zBHPwsQAAAAJ" target="_blank" rel="noopener">Georg Zitzlsberger</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=r_VHYHAAAAAJ" target="_blank" rel="noopener">Daguang Xu</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=Igxq-YEAAAAJ" target="_blank" rel="noopener">Bernhard Kainz</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=H0O0WnQAAAAJ" target="_blank" rel="noopener">Daniel Rueckert</a>,</span>
+            <span class="author-block"><a href="https://scholar.google.com/citations?user=3ajAndQAAAAJ" target="_blank" rel="noopener">Jiazhen Pan</a></span>
           </div>
           <p class="is-size-7 has-text-centered" style="margin-top: 0.75rem; max-width: 40rem; margin-left: auto; margin-right: auto; color: #555;">
             Technical University of Munich, University of Zurich, University of Oxford / Imperial College London / University of Sheffield, NVIDIA, Imperial College London / FAU Erlangen-Nürnberg, and Klinikum rechts der Isar, Munich
@@ -102,56 +97,34 @@
   </div>
 </section>
 
-<section class="hero teaser">
-  <div class="container is-max-desktop">
-    <div class="hero-body">
-      <div class="publication-banner has-text-centered">
-        <img src="./assets/calid.png" alt="CaLID framework: training with conditioning networks and U-Net denoiser; inference with latent diffusion between neighboring SAX slices; autoregressive bisection for dense stacks." style="max-width: 100%; border-radius: 10px;">
+<section class="section hero-viewer-section" id="demo">
+  <div class="container is-max-widescreen">
+    <div class="hero-viewer">
+      <canvas id="heart-canvas" aria-label="Interactive viewer of a synthetically generated heart from CaLID, playing over the cardiac cycle"></canvas>
+      <div class="hero-viewer-controls" role="group" aria-label="Cardiac phase controls" hidden>
+        <button type="button" id="frame-prev" aria-label="Previous frame"><i class="fas fa-minus"></i></button>
+        <span id="frame-label">1 / 1</span>
+        <button type="button" id="frame-next" aria-label="Next frame"><i class="fas fa-plus"></i></button>
+        <button type="button" id="frame-play" aria-label="Pause"><i class="fas fa-pause"></i></button>
       </div>
-      <h2 class="subtitle has-text-centered" style="margin-top: 1rem;">
-        <span class="dnerf">CaLID</span> learns <strong>data-driven interpolation in a cardiac-specific latent space</strong> so that missing short-axis (SAX) slices are generated with anatomical consistency—then applied recursively to upsample an entire stack for 3D (and 2D+T) whole-heart analysis.
-      </h2>
+      <p class="hero-viewer-fallback" id="heart-fallback" hidden>The interactive viewer needs a browser with WebGL2 support.</p>
     </div>
+    <p class="hero-viewer-caption">A synthetically generated heart from our model CaLID, shown in orthogonal slice views and as a 3D rendering across the cardiac cycle. Click a slice to move the crosshair; drag the 3D view to rotate it.</p>
   </div>
 </section>
 
-<section class="section" id="visual-results">
-  <div class="container is-max-desktop">
-    <h2 class="title is-2 has-text-centered">Dense SAX stack &amp; SAX→LAX coherence</h2>
-    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 2rem;">
-      The main qualitative evidence is a <strong>densely upsampled short-axis stack</strong> (whole-heart coverage from sparse input) and the same volume viewed in a <strong>reformatted long-axis (LAX) plane</strong>. A coherent LAX view indicates that through-plane synthesis is anatomically plausible—not only smooth in-plane.
-    </p>
-
-    <div class="columns is-desktop is-variable is-8">
-      <div class="column is-half">
-        <figure class="figure-spotlight">
-          <img src="./assets/volume.png" alt="Dense short-axis stack after CaLID upsampling: whole-heart SAX coverage.">
-        </figure>
-        <p class="is-size-5 has-text-centered" style="margin-top: 1rem;"><strong>Dense SAX stack</strong></p>
-        <p class="is-size-6 has-text-centered">Interpolated slices fill through-plane gaps so the stack can be viewed as a coherent 3D volume.</p>
-      </div>
-      <div class="column is-half">
-        <figure class="figure-spotlight">
-          <img src="./assets/sax2lax.png" alt="Long-axis reformation from the reconstructed SAX stack: orthogonal-plane anatomical consistency.">
-        </figure>
-        <p class="is-size-5 has-text-centered" style="margin-top: 1rem;"><strong>SAX→LAX reformation</strong></p>
-        <p class="is-size-6 has-text-centered">The same upsampled volume resampled to a long-axis plane—orthogonal views reveal through-plane consistency (artifacts often show as streaks or distorted walls).</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="abstract">
+<section class="section abstract-section" id="abstract">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
         <h2 class="title is-3">Abstract</h2>
+
         <div class="content has-text-justified">
           <p>
-            Cardiac magnetic resonance (CMR) is central to cardiovascular care, yet routine practice often acquires only a <strong>sparse stack of 2D short-axis slices</strong> (with substantial through-plane spacing), leaving volumetric information incomplete. Reconstructing a coherent 3D volume from these slices is ill-posed: classical methods rely on <strong>fixed interpolation rules</strong> (e.g., linear or spherical mixing in image or latent space), require <strong>heavy diffusion sampling in image space</strong>, and frequently need <strong>extra inputs</strong> such as segmentations or motion models—raising cost and limiting deployment.
+            Cardiac Magnetic Resonance (CMR) imaging is a critical tool for diagnosing and managing cardiovascular disease, yet its utility is often limited by the sparse acquisition of 2D short-axis slices, resulting in incomplete volumetric information. Accurate 3D reconstruction from these sparse slices is essential for comprehensive cardiac assessment, but existing methods face challenges, including reliance on predefined interpolation schemes (e.g., linear or spherical), computational inefficiency, and dependence on additional semantic inputs such as segmentation labels or motion data.
           </p>
           <p>
-            We introduce <strong>Cardiac Latent Interpolation Diffusion (CaLID)</strong>, a framework aimed explicitly at <strong>interpolation as the training objective</strong> (not only reconstruction followed by ad hoc blending). CaLID couples a <strong>cardiac-trained VAE</strong> with a <strong>latent diffusion model</strong> whose denoiser is conditioned on <strong>paired neighboring SAX slices</strong> through dedicated conditioning networks, enabling anatomically meaningful, data-driven trajectories in latent space. At inference, a <strong>bisection-style autoregressive</strong> procedure synthesizes intermediate slices recursively; sampling uses a small number of <strong>DDIM</strong> steps in latent space for efficiency. We further extend the architecture to <strong>2D+T</strong> by treating time as an additional dimension for joint spatiotemporal modeling. On large-scale UK Biobank SAX data, CaLID improves quantitative interpolation metrics and supports downstream use (e.g., segmentation and phenotype analysis) while using <strong>only sparse SAX (or 2D+T) inputs—no morphological guidance at inference</strong>.
+            To address these limitations, we propose a novel <strong>Cardiac Latent Interpolation Diffusion (CaLID)</strong> framework that introduces three key innovations. First, we present a data-driven interpolation scheme based on diffusion models, which can capture complex, non-linear relationships between sparse slices and improves reconstruction accuracy. Second, we design a computationally efficient method that operates in the latent space and speeds up generative 3D whole-heart upsampling time by a factor of 24, reducing computational overhead compared to previous methods. Third, with only sparse 2D CMR images as input, our method achieves SOTA performance against baseline methods, eliminating the need for auxiliary input such as morphological guidance, thus simplifying workflows. We further extend our method to 2D+T data, enabling the effective modeling of spatiotemporal dynamics and ensuring temporal coherence. Extensive volumetric evaluations and downstream segmentation tasks demonstrate that CaLID achieves superior reconstruction quality and efficiency. By addressing the fundamental limitations of existing approaches, our framework advances the state of the art for spatio and spatiotemporal whole-heart reconstruction, offering a robust and clinically practical solution for cardiovascular imaging.
           </p>
         </div>
       </div>
@@ -159,28 +132,13 @@
   </div>
 </section>
 
-<section class="section" id="contributions">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Contributions</h2>
-    <div class="content has-text-justified" style="max-width: 42rem; margin: 0 auto;">
-      <ol type="1" style="margin-left: 1rem;">
-        <li style="margin-bottom: 0.75rem;">
-          <strong>Data-driven latent interpolation.</strong> Instead of hand-crafted mixing of noise codes or latents, CaLID learns interpolation policies from data in a <strong>smooth, anatomy-oriented latent manifold</strong> (VAE with reconstruction, perceptual, adversarial, and KL terms). Conditioning modules inject <strong>multi-scale</strong> context from adjacent slices into the U-Net denoiser—contrasting with methods that interpolate fixed DDIM noise or use a single bottleneck injection.
-        </li>
-        <li style="margin-bottom: 0.75rem;">
-          <strong>Efficient sampling.</strong> Generation operates in <strong>latent space</strong> with a compact DDIM schedule (<strong>8</strong> diffusion steps for whole-heart upsampling in the 3D and 3D+T settings reported in the paper), substantially reducing cost versus long image-space chains—helpful for clinical throughput.
-        </li>
-        <li>
-          <strong>Strong performance with minimal inputs.</strong> The model is trained end-to-end for interpolation with <strong>sparse 2D (or 2D+T) CMR only</strong>—no reliance on segmentation labels during training for the core method. An optional test-time initialization (<strong>CaLID+</strong>) uses spherical interpolation between inverted noisy latents of neighbors to seed DDIM, trading a little extra computation for improved fidelity when desired.
-        </li>
-      </ol>
-    </div>
-  </div>
-</section>
-
 <section class="section" id="method">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Method</h2>
+    <figure class="method-figure">
+      <a href="./assets/calid.png"><img src="./assets/calid.png" alt="CaLID framework: training with conditioning networks and U-Net denoiser; inference with latent diffusion between neighboring SAX slices; autoregressive bisection for dense stacks."></a>
+      <figcaption><span class="dnerf">CaLID</span> learns <strong>data-driven interpolation in a cardiac-specific latent space</strong> so that missing short-axis (SAX) slices are generated with anatomical consistency—then applied recursively to upsample an entire stack for 3D (and 2D+T) whole-heart analysis.</figcaption>
+    </figure>
     <div class="content has-text-justified" style="max-width: 44rem; margin: 0 auto;">
       <p>
         <strong>Stage 1 — Cardiac VAE.</strong> An encoder <em>E</em> and decoder <em>D</em> are trained on SAX CMR so that each slice maps to a latent code suitable for diffusion. The objective combines L1 reconstruction, <strong>LPIPS</strong>-style perceptual loss, a <strong>PatchGAN</strong> adversarial term, and a KL penalty to obtain a <strong>densely populated, smooth latent manifold</strong>—important for later interpolation.
@@ -195,45 +153,224 @@
   </div>
 </section>
 
-<section class="section tables-section" id="tables">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Quantitative results</h2>
-    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 1.5rem;">
-      Tables below transcribe key results from the IEEE TMI manuscript (UK Biobank SAX). For footnotes and full discussion, see the
-      <a href="https://arxiv.org/pdf/2508.13826">PDF</a>.
-    </p>
-
-    <div class="paper-table-block">
-      <h3 class="title is-4 has-text-centered">Table I — Slice interpolation (2D and 2D+T)</h3>
-      <p class="table-caption">Quantitative comparison for predicting slice <em>s<sub>n</sub></em> from neighbors <em>s<sub>n−1</sub></em>, <em>s<sub>n+1</sub></em>. Mean ± std; ↑ higher better, ↓ lower better. Gen. Time<sub>128</sub>: seconds at 128 diffusion steps where applicable.</p>
-      <div class="table-container paper-scroll" id="mount-table-1"></div>
+<section class="section results-story" id="results">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Results</h2>
+    <p class="story-intro">We evaluate CaLID on UK Biobank cardiac MRI: first qualitatively on whole-heart reconstructions, then quantitatively from the pixel level up to clinical measurements. Each panel gives a short motivation and shows the evidence.</p>
+    <div class="story-grid">
+      <article class="story-card story-wide">
+        <h3 class="story-title">Dense SAX stack</h3>
+        <p class="story-why">Interpolated slices fill through-plane gaps so the stack can be viewed as a coherent 3D volume.</p>
+        <figure class="story-chart story-figure story-figure-wide">
+          <a href="./assets/volume.png"><img src="./assets/volume.png" alt="Dense short-axis stack after CaLID upsampling: whole-heart SAX coverage."></a>
+          <figcaption>Click to enlarge.</figcaption>
+        </figure>
+      </article>
+      <article class="story-card story-wide">
+        <h3 class="story-title">SAX→LAX reformation</h3>
+        <p class="story-why">The same upsampled volume resampled to a long-axis plane—orthogonal views reveal through-plane consistency (artifacts often show as streaks or distorted walls).</p>
+        <figure class="story-chart story-figure story-figure-wide">
+          <a href="./assets/sax2lax.png"><img src="./assets/sax2lax.png" alt="Long-axis reformation from the reconstructed SAX stack: orthogonal-plane anatomical consistency."></a>
+          <figcaption>Click to enlarge.</figcaption>
+        </figure>
+      </article>
+      <article class="story-card">
+        <h3 class="story-title"><span class="story-num">01</span>Image fidelity</h3>
+        <p class="story-why">Every downstream analysis inherits the errors of the interpolated slices, so they have to match the real images, and generating them must be fast enough for whole stacks.</p>
+        <div class="story-stats"><div class="story-stat"><div class="story-stat-value">24.16 dB</div><div class="story-stat-label">PSNR of CaLID+ · best baseline 21.02 dB</div></div><div class="story-stat"><div class="story-stat-value">2.7× lower</div><div class="story-stat-label">rFID · 31.5 vs 84.0</div></div><div class="story-stat"><div class="story-stat-value">3.0 s</div><div class="story-stat-label">generation time of CaLID · 7.9–9.0 s for diffusion baselines</div></div></div>
+        <figure class="story-chart"><figcaption>PSNR on 2D slice interpolation (dB, higher is better)</figcaption><svg class="story-svg" viewBox="0 0 520 212" role="img" aria-label="PSNR of each 2D method; CaLID+ is highest at 24.16 dB">
+<line x1="132.0" y1="8" x2="132.0" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="132.0" y="204" text-anchor="middle" class="tick">19</text>
+<line x1="192.7" y1="8" x2="192.7" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="192.7" y="204" text-anchor="middle" class="tick">20</text>
+<line x1="253.3" y1="8" x2="253.3" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="253.3" y="204" text-anchor="middle" class="tick">21</text>
+<line x1="314.0" y1="8" x2="314.0" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="314.0" y="204" text-anchor="middle" class="tick">22</text>
+<line x1="374.7" y1="8" x2="374.7" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="374.7" y="204" text-anchor="middle" class="tick">23</text>
+<line x1="435.3" y1="8" x2="435.3" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="435.3" y="204" text-anchor="middle" class="tick">24</text>
+<line x1="496.0" y1="8" x2="496.0" y2="188" stroke="#e1e0d9" stroke-width="1"/>
+<text x="496.0" y="204" text-anchor="middle" class="tick">25</text>
+<text x="120" y="27.0" text-anchor="end" class="row-label">Bilinear Pixel</text>
+<g class="mark"><title>Bilinear Pixel: PSNR 19.795±1.55 dB</title><circle cx="180.2" cy="23.0" r="12" fill="transparent"/><circle cx="180.2" cy="23.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<text x="120" y="57.0" text-anchor="end" class="row-label">Bilinear Latent</text>
+<g class="mark"><title>Bilinear Latent: PSNR 20.397±1.64 dB</title><circle cx="216.8" cy="53.0" r="12" fill="transparent"/><circle cx="216.8" cy="53.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<text x="120" y="87.0" text-anchor="end" class="row-label">DiffAE</text>
+<g class="mark"><title>DiffAE: PSNR 20.741±1.44 dB</title><circle cx="237.6" cy="83.0" r="12" fill="transparent"/><circle cx="237.6" cy="83.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<text x="120" y="117.0" text-anchor="end" class="row-label">DMCVR</text>
+<g class="mark"><title>DMCVR: PSNR 21.023±1.72 dB</title><circle cx="254.7" cy="113.0" r="12" fill="transparent"/><circle cx="254.7" cy="113.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<text x="266.7" y="117.0" class="value">21.02</text>
+<text x="120" y="147.0" text-anchor="end" class="row-label ours">CaLID</text>
+<g class="mark"><title>CaLID: PSNR 22.748±2.14 dB</title><circle cx="359.4" cy="143.0" r="12" fill="transparent"/><circle cx="359.4" cy="143.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="120" y="177.0" text-anchor="end" class="row-label ours">CaLID+</text>
+<g class="mark"><title>CaLID+: PSNR 24.160±2.35 dB</title><circle cx="445.0" cy="173.0" r="12" fill="transparent"/><circle cx="445.0" cy="173.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="457.0" y="177.0" class="value">24.16</text>
+</svg></figure>
+        <p class="story-takeaway">Learned latent interpolation outperforms bilinear interpolation and image-space diffusion baselines on all image metrics, while generating in latent space at a fraction of their time.</p>
+        <details class="story-details">
+          <summary>Full 2D interpolation results</summary>
+          <div class="results-table-wrap">
+<table class="results-table">
+<thead><tr><th scope="col">Model</th><th scope="col">PSNR <span class="arrow">↑</span></th><th scope="col">SSIM <span class="arrow">↑</span></th><th scope="col">LPIPS<sub>alex</sub> <span class="arrow">↓</span></th><th scope="col">rFID <span class="arrow">↓</span></th><th scope="col">Time<sub>128</sub> <span class="arrow">↓</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">Bilinear Pixel</th><td><span class="m">19.795</span><span class="sd">±1.55</span></td><td><span class="m">0.535</span><span class="sd">±0.05</span></td><td><span class="m">0.149</span><span class="sd">±0.02</span></td><td><span class="m">84.050</span></td><td><span class="na">–</span></td></tr>
+<tr><th scope="row">Bilinear Latent</th><td><span class="m">20.397</span><span class="sd">±1.64</span></td><td><span class="m">0.586</span><span class="sd">±0.05</span></td><td><span class="m">0.172</span><span class="sd">±0.03</span></td><td><span class="m">92.685</span></td><td><span class="na">–</span></td></tr>
+<tr><th scope="row">DiffAE</th><td><span class="m">20.741</span><span class="sd">±1.44</span></td><td><span class="m">0.597</span><span class="sd">±0.06</span></td><td><span class="m">0.127</span><span class="sd">±0.02</span></td><td><span class="m">88.111</span></td><td><span class="m">7.875s</span></td></tr>
+<tr><th scope="row">DMCVR</th><td><span class="m">21.023</span><span class="sd">±1.72</span></td><td><span class="m">0.631</span><span class="sd">±0.05</span></td><td><span class="m">0.124</span><span class="sd">±0.03</span></td><td><span class="m">87.995</span></td><td><span class="m">8.966s</span></td></tr>
+<tr class="ours"><th scope="row">CaLID</th><td><span class="m">22.748</span><span class="sd">±2.14</span></td><td><span class="m">0.755</span><span class="sd">±0.07</span></td><td><span class="m">0.097</span><span class="sd">±0.02</span></td><td><span class="m">55.585</span></td><td><strong><span class="m">3.025s</span></strong></td></tr>
+<tr class="ours"><th scope="row">CaLID+</th><td><strong><span class="m">24.160</span><span class="sd">±2.35</span></strong></td><td><strong><span class="m">0.778</span><span class="sd">±0.07</span></strong></td><td><strong><span class="m">0.086</span><span class="sd">±0.02</span></strong></td><td><strong><span class="m">31.508</span></strong></td><td><span class="m">8.942s</span></td></tr>
+</tbody>
+</table>
+          </div>
+        </details>
+      </article>
+      <article class="story-card">
+        <h3 class="story-title"><span class="story-num">02</span>Anatomical plausibility</h3>
+        <p class="story-why">Realistic-looking slices are not enough: ventricles and myocardium must keep their shape. We segment the interpolated slices with the same MedFormer model and compare them against ground-truth labels.</p>
+        <div class="story-stats"><div class="story-stat"><div class="story-stat-value">0.86</div><div class="story-stat-label">mean Dice of CaLID+ · baselines 0.82</div></div><div class="story-stat"><div class="story-stat-value">−23%</div><div class="story-stat-label">Hausdorff distance vs best baseline · 2.82 vs 3.67</div></div></div>
+        <figure class="story-chart"><figcaption>Hausdorff distance, mean over regions (lower is better)</figcaption><svg class="story-svg" viewBox="0 0 520 168" role="img" aria-label="Mean Hausdorff distance: DiffAE 3.67, DMCVR 3.68, CaLID+ 2.82, Original 1.84">
+<line x1="132.0" y1="8" x2="132.0" y2="144" stroke="#e1e0d9" stroke-width="1"/>
+<text x="132.0" y="160" text-anchor="middle" class="tick">0</text>
+<line x1="223.0" y1="8" x2="223.0" y2="144" stroke="#e1e0d9" stroke-width="1"/>
+<text x="223.0" y="160" text-anchor="middle" class="tick">1</text>
+<line x1="314.0" y1="8" x2="314.0" y2="144" stroke="#e1e0d9" stroke-width="1"/>
+<text x="314.0" y="160" text-anchor="middle" class="tick">2</text>
+<line x1="405.0" y1="8" x2="405.0" y2="144" stroke="#e1e0d9" stroke-width="1"/>
+<text x="405.0" y="160" text-anchor="middle" class="tick">3</text>
+<line x1="496.0" y1="8" x2="496.0" y2="144" stroke="#e1e0d9" stroke-width="1"/>
+<text x="496.0" y="160" text-anchor="middle" class="tick">4</text>
+<text x="120" y="29.0" text-anchor="end" class="row-label">DiffAE</text>
+<g class="mark"><title>DiffAE: HD 3.67±1.61</title><path d="M132.0,16.0 H462.0 Q466.0,16.0 466.0,20.0 V30.0 Q466.0,34.0 462.0,34.0 H132.0 Z" fill="#898781"/></g>
+<text x="474.0" y="29.0" class="value">3.67</text>
+<text x="120" y="63.0" text-anchor="end" class="row-label">DMCVR</text>
+<g class="mark"><title>DMCVR: HD 3.68±1.69</title><path d="M132.0,50.0 H462.9 Q466.9,50.0 466.9,54.0 V64.0 Q466.9,68.0 462.9,68.0 H132.0 Z" fill="#898781"/></g>
+<text x="474.9" y="63.0" class="value">3.68</text>
+<text x="120" y="97.0" text-anchor="end" class="row-label ours">CaLID+</text>
+<g class="mark"><title>CaLID+: HD 2.82±1.58</title><path d="M132.0,84.0 H384.6 Q388.6,84.0 388.6,88.0 V98.0 Q388.6,102.0 384.6,102.0 H132.0 Z" fill="#2a78d6"/></g>
+<text x="396.6" y="97.0" class="value">2.82</text>
+<text x="120" y="131.0" text-anchor="end" class="row-label">Original (reference)</text>
+<g class="mark"><title>Original (reference): HD 1.84±3.00</title><path d="M132.0,118.0 H295.4 Q299.4,118.0 299.4,122.0 V132.0 Q299.4,136.0 295.4,136.0 H132.0 Z" fill="#c3c2b7"/></g>
+<text x="307.4" y="131.0" class="value">1.84</text>
+<line x1="132.0" y1="8" x2="132.0" y2="144" stroke="#c3c2b7" stroke-width="1"/>
+</svg></figure>
+        <p class="story-takeaway">CaLID+ improves overlap and boundary accuracy in every cardiac region, narrowing the gap to segmentations of the acquired images.</p>
+        <details class="story-details">
+          <summary>Full segmentation results</summary>
+          <div class="results-table-wrap">
+<table class="results-table">
+<thead><tr><th scope="col">Metric</th><th scope="col">DiffAE</th><th scope="col">DMCVR</th><th scope="col"><span class="ours">CaLID+</span></th><th scope="col"><span class="reference">Original</span></th></tr></thead>
+<tbody>
+<tr class="group"><th colspan="5" scope="rowgroup">Mean over regions</th></tr>
+<tr><th scope="row">Dice <span class="arrow">↑</span></th><td><span class="m">0.82</span><span class="sd">±0.08</span></td><td><span class="m">0.82</span><span class="sd">±0.08</span></td><td class="ours"><strong><span class="m">0.86</span><span class="sd">±0.09</span></strong></td><td class="reference"><span class="m">0.96</span><span class="sd">±0.12</span></td></tr>
+<tr><th scope="row">ASD <span class="arrow">↓</span></th><td><span class="m">1.15</span><span class="sd">±0.97</span></td><td><span class="m">1.18</span><span class="sd">±0.99</span></td><td class="ours"><strong><span class="m">0.85</span><span class="sd">±0.88</span></strong></td><td class="reference"><span class="m">0.33</span><span class="sd">±0.43</span></td></tr>
+<tr><th scope="row">HD <span class="arrow">↓</span></th><td><span class="m">3.67</span><span class="sd">±1.61</span></td><td><span class="m">3.68</span><span class="sd">±1.69</span></td><td class="ours"><strong><span class="m">2.82</span><span class="sd">±1.58</span></strong></td><td class="reference"><span class="m">1.84</span><span class="sd">±3.00</span></td></tr>
+<tr><th scope="row">ASSD <span class="arrow">↓</span></th><td><span class="m">1.15</span><span class="sd">±0.92</span></td><td><span class="m">1.18</span><span class="sd">±0.97</span></td><td class="ours"><strong><span class="m">0.90</span><span class="sd">±0.83</span></strong></td><td class="reference"><span class="m">0.35</span><span class="sd">±0.60</span></td></tr>
+<tr class="group"><th colspan="5" scope="rowgroup">Left-ventricular cavity</th></tr>
+<tr><th scope="row">Dice <span class="arrow">↑</span></th><td><span class="m">0.90</span><span class="sd">±0.05</span></td><td><span class="m">0.90</span><span class="sd">±0.05</span></td><td class="ours"><strong><span class="m">0.92</span><span class="sd">±0.06</span></strong></td><td class="reference"><span class="m">0.98</span><span class="sd">±1.36</span></td></tr>
+<tr><th scope="row">ASD <span class="arrow">↓</span></th><td><span class="m">1.00</span><span class="sd">±1.30</span></td><td><span class="m">1.00</span><span class="sd">±1.29</span></td><td class="ours"><strong><span class="m">0.82</span><span class="sd">±1.23</span></strong></td><td class="reference"><span class="m">0.25</span><span class="sd">±0.49</span></td></tr>
+<tr><th scope="row">HD <span class="arrow">↓</span></th><td><span class="m">2.46</span><span class="sd">±1.84</span></td><td><span class="m">2.51</span><span class="sd">±1.84</span></td><td class="ours"><strong><span class="m">2.05</span><span class="sd">±1.81</span></strong></td><td class="reference"><span class="m">1.24</span><span class="sd">±3.48</span></td></tr>
+<tr><th scope="row">ASSD <span class="arrow">↓</span></th><td><span class="m">1.01</span><span class="sd">±1.22</span></td><td><span class="m">1.02</span><span class="sd">±1.26</span></td><td class="ours"><strong><span class="m">0.83</span><span class="sd">±1.16</span></strong></td><td class="reference"><span class="m">0.26</span><span class="sd">±0.73</span></td></tr>
+<tr class="group"><th colspan="5" scope="rowgroup">Left-ventricular myocardium</th></tr>
+<tr><th scope="row">Dice <span class="arrow">↑</span></th><td><span class="m">0.75</span><span class="sd">±0.15</span></td><td><span class="m">0.75</span><span class="sd">±0.15</span></td><td class="ours"><strong><span class="m">0.80</span><span class="sd">±0.16</span></strong></td><td class="reference"><span class="m">0.95</span><span class="sd">±0.12</span></td></tr>
+<tr><th scope="row">ASD <span class="arrow">↓</span></th><td><span class="m">0.87</span><span class="sd">±1.11</span></td><td><span class="m">0.86</span><span class="sd">±1.47</span></td><td class="ours"><strong><span class="m">0.72</span><span class="sd">±1.06</span></strong></td><td class="reference"><span class="m">0.26</span><span class="sd">±1.35</span></td></tr>
+<tr><th scope="row">HD <span class="arrow">↓</span></th><td><span class="m">3.11</span><span class="sd">±1.82</span></td><td><span class="m">3.09</span><span class="sd">±2.13</span></td><td class="ours"><strong><span class="m">2.51</span><span class="sd">±1.78</span></strong></td><td class="reference"><span class="m">1.44</span><span class="sd">±4.11</span></td></tr>
+<tr><th scope="row">ASSD <span class="arrow">↓</span></th><td><span class="m">0.89</span><span class="sd">±1.05</span></td><td><span class="m">0.89</span><span class="sd">±1.46</span></td><td class="ours"><strong><span class="m">0.76</span><span class="sd">±1.00</span></strong></td><td class="reference"><span class="m">0.27</span><span class="sd">±1.45</span></td></tr>
+<tr class="group"><th colspan="5" scope="rowgroup">Right-ventricular cavity</th></tr>
+<tr><th scope="row">Dice <span class="arrow">↑</span></th><td><span class="m">0.82</span><span class="sd">±0.06</span></td><td><span class="m">0.82</span><span class="sd">±0.05</span></td><td class="ours"><strong><span class="m">0.87</span><span class="sd">±0.06</span></strong></td><td class="reference"><span class="m">0.94</span><span class="sd">±0.17</span></td></tr>
+<tr><th scope="row">ASD <span class="arrow">↓</span></th><td><span class="m">1.58</span><span class="sd">±0.70</span></td><td><span class="m">1.68</span><span class="sd">±0.58</span></td><td class="ours"><strong><span class="m">1.01</span><span class="sd">±0.58</span></strong></td><td class="reference"><span class="m">0.48</span><span class="sd">±0.81</span></td></tr>
+<tr><th scope="row">HD <span class="arrow">↓</span></th><td><span class="m">5.45</span><span class="sd">±1.95</span></td><td><span class="m">5.46</span><span class="sd">±1.84</span></td><td class="ours"><strong><span class="m">3.89</span><span class="sd">±2.16</span></strong></td><td class="reference"><span class="m">2.82</span><span class="sd">±5.83</span></td></tr>
+<tr><th scope="row">ASSD <span class="arrow">↓</span></th><td><span class="m">1.57</span><span class="sd">±0.64</span></td><td><span class="m">1.63</span><span class="sd">±0.52</span></td><td class="ours"><strong><span class="m">1.10</span><span class="sd">±0.54</span></strong></td><td class="reference"><span class="m">0.52</span><span class="sd">±1.17</span></td></tr>
+</tbody>
+</table>
+          </div>
+        </details>
+      </article>
+      <article class="story-card">
+        <h3 class="story-title"><span class="story-num">03</span>Clinical measurements</h3>
+        <p class="story-why">Ventricular volumes drive clinical decisions, so upsampling must not bias them. We predict them from the upsampled stacks and compare the error with predictions from the acquired stack itself.</p>
+        <div class="story-stats"><div class="story-stat"><div class="story-stat-value">4 / 4</div><div class="story-stat-label">volumes with lower error than every baseline (CaLID+)</div></div><div class="story-stat"><div class="story-stat-value">−0.44 mL</div><div class="story-stat-label">largest error reduction vs best baseline (RVEDV)</div></div></div>
+        <figure class="story-chart"><figcaption>Mean absolute error relative to the best baseline for each volume (mL, lower is better)</figcaption><div class="story-legend"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#898781"/></svg>Best baseline</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#2a78d6"/></svg>CaLID+</span><span><svg width="12" height="12"><line x1="6" y1="0" x2="6" y2="12" stroke="#0b0b0b" stroke-width="2"/></svg>Acquired stack</span></div><svg class="story-svg" viewBox="0 0 520 250" role="img" aria-label="Phenotype error drops from the best baseline to CaLID+ for every volume"><line x1="184.0" y1="34" x2="184.0" y2="226" stroke="#e1e0d9" stroke-width="1"/>
+<text x="184.0" y="242" text-anchor="middle" class="tick">−0.75</text>
+<line x1="270.7" y1="34" x2="270.7" y2="226" stroke="#e1e0d9" stroke-width="1"/>
+<text x="270.7" y="242" text-anchor="middle" class="tick">−0.5</text>
+<line x1="357.3" y1="34" x2="357.3" y2="226" stroke="#e1e0d9" stroke-width="1"/>
+<text x="357.3" y="242" text-anchor="middle" class="tick">−0.25</text>
+<line x1="444.0" y1="34" x2="444.0" y2="226" stroke="#e1e0d9" stroke-width="1"/>
+<text x="444.0" y="242" text-anchor="middle" class="tick">0</text>
+<text x="444.0" y="22" text-anchor="middle" class="tick strong">best baseline</text>
+<text x="120" y="68.0" text-anchor="end" class="row-label">RVESV</text>
+<line x1="444.0" y1="64.0" x2="315.7" y2="64.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<g class="mark"><title>Acquired stack, RVESV: 6.55 mL (-0.35 mL vs DiffAE)</title><rect x="316.7" y="52.0" width="12" height="24" fill="transparent"/><line x1="322.7" y1="56.0" x2="322.7" y2="72.0" stroke="#0b0b0b" stroke-width="2"/></g>
+<g class="mark"><title>Best baseline (DiffAE), RVESV: 6.90 mL</title><circle cx="444.0" cy="64.0" r="12" fill="transparent"/><circle cx="444.0" cy="64.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<g class="mark"><title>CaLID+, RVESV: 6.53 mL (-0.37 mL vs DiffAE)</title><circle cx="315.7" cy="64.0" r="12" fill="transparent"/><circle cx="315.7" cy="64.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="379.9" y="51.0" text-anchor="middle" class="value">−0.37 mL</text>
+<text x="120" y="116.0" text-anchor="end" class="row-label">LVESV</text>
+<line x1="444.0" y1="112.0" x2="410.4" y2="112.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<g class="mark"><title>Acquired stack, LVESV: 5.76 mL (-0.06 mL vs DiffAE)</title><rect x="416.2" y="100.0" width="12" height="24" fill="transparent"/><line x1="422.2" y1="104.0" x2="422.2" y2="120.0" stroke="#0b0b0b" stroke-width="2"/></g>
+<g class="mark"><title>Best baseline (DiffAE), LVESV: 5.82 mL</title><circle cx="444.0" cy="112.0" r="12" fill="transparent"/><circle cx="444.0" cy="112.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<g class="mark"><title>CaLID+, LVESV: 5.72 mL (-0.10 mL vs DiffAE)</title><circle cx="410.4" cy="112.0" r="12" fill="transparent"/><circle cx="410.4" cy="112.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="427.2" y="99.0" text-anchor="middle" class="value">−0.10 mL</text>
+<text x="120" y="164.0" text-anchor="end" class="row-label">RVEDV</text>
+<line x1="444.0" y1="160.0" x2="290.4" y2="160.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<g class="mark"><title>Acquired stack, RVEDV: 8.88 mL (-0.77 mL vs DiffAE)</title><rect x="171.1" y="148.0" width="12" height="24" fill="transparent"/><line x1="177.1" y1="152.0" x2="177.1" y2="168.0" stroke="#0b0b0b" stroke-width="2"/></g>
+<g class="mark"><title>Best baseline (DiffAE), RVEDV: 9.65 mL</title><circle cx="444.0" cy="160.0" r="12" fill="transparent"/><circle cx="444.0" cy="160.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<g class="mark"><title>CaLID+, RVEDV: 9.21 mL (-0.44 mL vs DiffAE)</title><circle cx="290.4" cy="160.0" r="12" fill="transparent"/><circle cx="290.4" cy="160.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="367.2" y="147.0" text-anchor="middle" class="value">−0.44 mL</text>
+<text x="120" y="212.0" text-anchor="end" class="row-label">LVEDV</text>
+<line x1="444.0" y1="208.0" x2="312.3" y2="208.0" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<g class="mark"><title>Acquired stack, LVEDV: 6.99 mL (-0.04 mL vs DMCVR)</title><rect x="425.2" y="196.0" width="12" height="24" fill="transparent"/><line x1="431.2" y1="200.0" x2="431.2" y2="216.0" stroke="#0b0b0b" stroke-width="2"/></g>
+<g class="mark"><title>Best baseline (DMCVR), LVEDV: 7.03 mL</title><circle cx="444.0" cy="208.0" r="12" fill="transparent"/><circle cx="444.0" cy="208.0" r="6" fill="#898781" stroke="#fff" stroke-width="2"/></g>
+<g class="mark"><title>CaLID+, LVEDV: 6.64 mL (-0.38 mL vs DMCVR)</title><circle cx="312.3" cy="208.0" r="12" fill="transparent"/><circle cx="312.3" cy="208.0" r="6" fill="#2a78d6" stroke="#fff" stroke-width="2"/></g>
+<text x="378.1" y="195.0" text-anchor="middle" class="value">−0.38 mL</text></svg></figure>
+        <p class="story-takeaway">CaLID+ lowers the phenotype error below the best baseline for every volume and stays close to the acquired stack.</p>
+        <details class="story-details">
+          <summary>Full phenotype results (2D)</summary>
+          <div class="results-table-wrap">
+<table class="results-table">
+<thead><tr><th scope="col">Method</th><th scope="col">RVESV (mL)</th><th scope="col">LVESV (mL)</th><th scope="col">RVEDV (mL)</th><th scope="col">LVEDV (mL)</th></tr></thead>
+<tbody>
+<tr><th scope="row">DiffAE</th><td><span class="m">6.902</span><span class="sd">±5.83</span></td><td><span class="m">5.821</span><span class="sd">±4.89</span></td><td><span class="m">9.651</span><span class="sd">±7.96</span></td><td><span class="m">7.105</span><span class="sd">±6.13</span></td></tr>
+<tr><th scope="row">DMCVR</th><td><span class="m">7.045</span><span class="sd">±5.67</span></td><td><span class="m">6.023</span><span class="sd">±4.96</span></td><td><span class="m">9.941</span><span class="sd">±7.95</span></td><td><span class="m">7.025</span><span class="sd">±6.05</span></td></tr>
+<tr class="ours"><th scope="row">CaLID+</th><td><strong><span class="m">6.532</span><span class="sd">±5.49</span></strong></td><td><strong><span class="m">5.724</span><span class="sd">±4.72</span></strong></td><td><strong><span class="m">9.208</span><span class="sd">±7.59</span></strong></td><td><strong><span class="m">6.645</span><span class="sd">±5.82</span></strong></td></tr>
+<tr class="reference"><th scope="row">Original</th><td><span class="m">6.552</span><span class="sd">±5.57</span></td><td><span class="m">5.758</span><span class="sd">±4.91</span></td><td><span class="m">8.881</span><span class="sd">±7.56</span></td><td><span class="m">6.988</span><span class="sd">±6.07</span></td></tr>
+</tbody>
+</table>
+          </div>
+        </details>
+      </article>
+      <article class="story-card">
+        <h3 class="story-title"><span class="story-num">04</span>Spatiotemporal coherence</h3>
+        <p class="story-why">Cine CMR captures the heart in motion. Interpolating every frame independently can break temporal consistency, so the 2D+T model treats space and time jointly.</p>
+        <div class="story-stats"><div class="story-stat"><div class="story-stat-value">23.56 dB</div><div class="story-stat-label">PSNR of CaLID+ on 2D+T data</div></div><div class="story-stat"><div class="story-stat-value">3.06%</div><div class="story-stat-label">LVEF error · 3.00% with the acquired stack</div></div></div>
+        <figure class="story-chart story-figure"><a href="./assets/temporal2.png"><img src="./assets/temporal2.png" alt="Spatiotemporal comparison of Bilinear, DiffAE, DMCVR, CaLID 2D, CaLID 2D+T and the ground truth, with temporal cross-sections and error maps"></a><figcaption>Temporal cross-sections and error maps of each method compared with the ground truth (click to enlarge).</figcaption></figure>
+        <p class="story-takeaway">Joint space–time modelling gives temporally coherent reconstructions, and ejection-fraction errors stay within 0.07 points of the acquired stack.</p>
+        <details class="story-details">
+          <summary>Full 2D+T results</summary>
+          <div class="results-table-wrap">
+<table class="results-table">
+<thead><tr><th scope="col">Model</th><th scope="col">PSNR <span class="arrow">↑</span></th><th scope="col">SSIM <span class="arrow">↑</span></th><th scope="col">LPIPS<sub>alex</sub> <span class="arrow">↓</span></th><th scope="col">rFID <span class="arrow">↓</span></th><th scope="col">Time<sub>128</sub> <span class="arrow">↓</span></th></tr></thead>
+<tbody>
+<tr class="ours"><th scope="row">CaLID</th><td><span class="m">22.246</span><span class="sd">±1.91</span></td><td><span class="m">0.706</span><span class="sd">±0.07</span></td><td><span class="m">0.125</span><span class="sd">±0.02</span></td><td><span class="m">55.489</span></td><td><strong><span class="m">13.480s</span></strong></td></tr>
+<tr class="ours"><th scope="row">CaLID+</th><td><strong><span class="m">23.557</span><span class="sd">±2.11</span></strong></td><td><strong><span class="m">0.757</span><span class="sd">±0.06</span></strong></td><td><strong><span class="m">0.116</span><span class="sd">±0.02</span></strong></td><td><strong><span class="m">53.928</span></strong></td><td><span class="m">39.823s</span></td></tr>
+</tbody>
+</table>
+<table class="results-table">
+<thead><tr><th scope="col">Phenotype (MAE)</th><th scope="col"><span class="ours">CaLID+</span></th><th scope="col"><span class="reference">Original</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">RVESV (mL)</th><td class="ours"><span class="m">5.424</span><span class="sd">±4.58</span></td><td class="reference"><span class="m">5.177</span><span class="sd">±4.33</span></td></tr>
+<tr><th scope="row">LVESV (mL)</th><td class="ours"><span class="m">4.774</span><span class="sd">±3.97</span></td><td class="reference"><span class="m">4.569</span><span class="sd">±3.79</span></td></tr>
+<tr><th scope="row">RVEDV (mL)</th><td class="ours"><span class="m">7.679</span><span class="sd">±3.97</span></td><td class="reference"><span class="m">7.572</span><span class="sd">±6.38</span></td></tr>
+<tr><th scope="row">LVEDV (mL)</th><td class="ours"><span class="m">7.375</span><span class="sd">±5.89</span></td><td class="reference"><span class="m">7.837</span><span class="sd">±6.08</span></td></tr>
+<tr><th scope="row">RVEF (%)</th><td class="ours"><span class="m">3.331</span><span class="sd">±2.69</span></td><td class="reference"><span class="m">3.266</span><span class="sd">±2.55</span></td></tr>
+<tr><th scope="row">LVEF (%)</th><td class="ours"><span class="m">3.062</span><span class="sd">±2.42</span></td><td class="reference"><span class="m">2.996</span><span class="sd">±2.36</span></td></tr>
+</tbody>
+</table>
+          </div>
+        </details>
+      </article>
     </div>
-
-    <div class="paper-table-block">
-      <h3 class="title is-4 has-text-centered">Table II — Downstream segmentation (MedFormer)</h3>
-      <p class="table-caption">2D SAX; metrics vs. ground-truth labels. “Original” = pretrained MedFormer on unprocessed sparse slices (reference). Regional mean, LVC, LVM, and RVC in one view.</p>
-
-      <div class="table-container paper-scroll" id="mount-table-2"></div>
-    </div>
-
-    <div class="paper-table-block">
-      <h3 class="title is-4 has-text-centered">Table V — Phenotype prediction (MAE)</h3>
-      <p class="table-caption">Mean absolute error (mean ± SD) for ventricular volumes and ejection fractions after slice upsampling. RVEF/LVEF only in 2D+T columns.</p>
-      <div class="table-container paper-scroll" id="mount-table-5"></div>
-    </div>
-
-  </div>
-</section>
-
-<section class="section" id="spatiotemporal">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3 has-text-centered">Spatiotemporal (2D+T) extension</h2>
-    <p class="content has-text-justified" style="max-width: 44rem; margin: 0 auto 1rem;">
-      For dynamic cine MRI, the model uses 3D convolutions over space and time so that <strong>frames and slices are interpolated jointly</strong>, improving temporal coherence relative to independent 2D slice synthesis.
-    </p>
-    <figure class="image publication-figure" style="max-width: 48rem; margin: 0 auto;">
-      <img src="./assets/temporal2.png" alt="Qualitative spatiotemporal 2D+T result from CaLID">
-    </figure>
   </div>
 </section>
 

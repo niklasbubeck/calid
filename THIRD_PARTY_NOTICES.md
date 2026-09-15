@@ -11,6 +11,7 @@ Parts of this repository are adapted from the open-source projects listed below.
 | `src/samplers/guidance.py` | [GenerativeDiffusionPrior](https://github.com/Fayeben/GenerativeDiffusionPrior) | Apache-2.0 |
 | `src/models/segmentation/dim2/` (MedFormer) | [CBIM-Medical-Image-Segmentation](https://github.com/yhygao/CBIM-Medical-Image-Segmentation) | Apache-2.0 |
 | `src/losses/filters.py` | [BasicSR](https://github.com/victorca25/BasicSR) | Apache-2.0 |
+| `docs/static/js/niivue/` (project website viewer) | [NiiVue](https://github.com/niivue/niivue) 0.69.0, Copyright (c) 2021, Niivue | BSD-2-Clause (see `docs/static/js/niivue/LICENSE`) |
 
 The implementations of the variation penalty in `src/diffusions/gaussian_diffusion.py` and of the loss weightings in `src/diffusions/loss_weighting.py` follow [Smooth Diffusion](https://arxiv.org/abs/2312.04410) and [Min-SNR weighting](https://arxiv.org/abs/2303.09556).
 
